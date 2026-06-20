@@ -97,6 +97,16 @@ public class PointerDevice {
             let this = Unmanaged.passUnretained(self).toOpaque()
             IOHIDDeviceRegisterInputValueCallback(device, Self.inputValueCallback, this)
             IOHIDDeviceScheduleWithRunLoop(device, runLoop, CFRunLoopMode.defaultMode.rawValue)
+
+            // TODO: here.
+            // trying to parse Resolution Multiplier (reference: 4.3.1 of USB Usage Tables 1.7) for the scroll wheel. As IOKIt doesn't provide a way to fetch specific Resolution Multiplier for the scroll wheel, we have to parse it from the report descriptor ourself. As I decided to not trust IOHIDDEeviceCopyMatchingElements ordering, this method is used.
+            let service = IOHIDDeviceGetService(device)
+            let reportDescriptor = IORegistryEntryCreateCFProperty(
+                service, "ReportDescriptor" as CFString, kCFAllocatorDefault,
+                IOOptionBits(kIOHIDOptionsTypeNone)
+            ).takeUnretainedValue()  // CoreHID provides nicer `HIDDeviceClient.descriptor` for this. If this project ever migrates, we can use that instead. CoreHID still requires us to do the manual parsing of the report descriptor, though.
+
+            let reportDescriptorData = reportDescriptor as! Data
         }
     }
 
