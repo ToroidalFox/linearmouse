@@ -75,9 +75,12 @@ public class PointerDevice {
 
     private let wheelVerticalResolutionElement: IOHIDElement?
     private let wheelHorizontalResolutionElement: IOHIDElement?
-    private var enhancedWheelEnabled = false
-    private let verticalMaximumResolution: CFIndex
-    private let horizontalMaximumResolution: CFIndex
+    public private(set) var enhancedWheelSupportEnabled = false
+    public var supportsEnhancedWheel: Bool {
+        wheelVerticalResolutionElement != nil || wheelHorizontalResolutionElement != nil
+    }
+    public let verticalMaximumResolution: CFIndex
+    public let horizontalMaximumResolution: CFIndex
 
     init(_ client: IOHIDServiceClient) {
         self.client = client
@@ -650,7 +653,7 @@ public extension PointerDevice {
 
 public extension PointerDevice {
     func enableEnhancedWheelSupport() {
-        guard !enhancedWheelEnabled, wheelVerticalResolutionElement != nil || wheelHorizontalResolutionElement != nil, device != nil else {
+        guard supportsEnhancedWheel && device != nil else {
             return
         }
 
@@ -663,6 +666,9 @@ public extension PointerDevice {
         }
         IOHIDDeviceSetValueMultiple(device!, multiple as CFDictionary)
 
-        enhancedWheelEnabled = true
+        enhancedWheelSupportEnabled = true
+    }
+
+    func disableEnhancedWheelSupport() {
     }
 }

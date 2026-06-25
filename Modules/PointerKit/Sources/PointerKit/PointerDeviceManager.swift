@@ -22,11 +22,24 @@ public final class PointerDeviceManager {
 
     private var serviceClientToPointerDevice = [IOHIDServiceClient: PointerDevice]()
 
+    public var enhancedWheelSupport: Bool {
+        didSet {
+            if enhancedWheelSupport {
+                for device in devices {
+                    device.enableEnhancedWheelSupport()
+                }
+            } else {
+            }
+        }
+    }
+
     public var devices: [PointerDevice] {
         Array(serviceClientToPointerDevice.values)
     }
 
-    public init() {}
+    public init(enhancedWheelSupport: Bool = false) {
+        self.enhancedWheelSupport = enhancedWheelSupport
+    }
 }
 
 // MARK: Observation API
@@ -224,11 +237,18 @@ extension PointerDeviceManager {
     }
 
     private func addDevice(forClient client: IOHIDServiceClient) {
-        guard serviceClientToPointerDevice[client] == nil else {
+        let existingDevice = serviceClientToPointerDevice[client]
+        guard existingDevice == nil else {
+            if enhancedWheelSupport {
+                existingDevice!.enableEnhancedWheelSupport()
+            }
             return
         }
 
         let device = PointerDevice(client)
+        if enhancedWheelSupport {
+            device.enableEnhancedWheelSupport()
+        }
 
         serviceClientToPointerDevice[client] = device
 

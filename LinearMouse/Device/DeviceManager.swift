@@ -3,6 +3,7 @@
 
 import AppKit
 import Combine
+import Defaults
 import Foundation
 import os.log
 import PointerKit
@@ -12,7 +13,7 @@ class DeviceManager: ObservableObject {
 
     private static let log = OSLog(subsystem: Bundle.main.bundleIdentifier!, category: "DeviceManager")
 
-    private let manager = PointerDeviceManager()
+    private let manager = PointerDeviceManager(enhancedWheelSupport: Defaults[.enhancedWheelSupport])
     private let receiverMonitor = ReceiverMonitor()
 
     private var pointerDeviceToDevice = [PointerDevice: Device]()
@@ -41,6 +42,11 @@ class DeviceManager: ObservableObject {
         receiverMonitor.onPointingDevicesChanged = { [weak self] locationID, identities in
             self?.receiverPointingDevicesChanged(locationID: locationID, identities: identities)
         }
+
+        Defaults.observe(.enhancedWheelSupport) { [weak self] change in
+            self?.manager.enhancedWheelSupport = change.newValue
+        }
+        .tieToLifetime(of: self)
 
         for property in [
             kIOHIDMouseAccelerationType,

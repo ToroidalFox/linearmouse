@@ -10,6 +10,7 @@ struct GeneralSettings: View {
     @Default(.menuBarBatteryDisplayMode) var menuBarBatteryDisplayMode
     @Default(.showInDock) var showInDock
     @Default(.bypassEventsFromOtherApplications) var bypassEventsFromOtherApplications
+    @Default(.enhancedWheelSupport) var enhancedWheelSupport
 
     var body: some View {
         DetailView(schemeSpecific: false) {
@@ -58,6 +59,13 @@ struct GeneralSettings: View {
                                 "If enabled, \(LinearMouse.appName) will not modify events sent by other applications, such as Logi Options+."
                             )
                         }
+                    }
+                }
+                .modifier(SectionViewModifier())
+
+                Section {
+                    Toggle(isOn: $enhancedWheelSupport.animation()) {
+                        Text("Enhanced wheel support (Beta)")
                     }
                 }
                 .modifier(SectionViewModifier())
