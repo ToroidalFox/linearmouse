@@ -73,6 +73,12 @@ public class PointerDevice {
         this.inputReportCallback(Data(bytes: report, count: reportLength))
     }
 
+    private let wheelVerticalResolutionElement: IOHIDElement?
+    private let wheelHorizontalResolutionElement: IOHIDElement?
+    private var enhancedWheelEnabled = false
+    private let verticalMaximumResolution: CFIndex
+    private let horizontalMaximumResolution: CFIndex
+
     init(_ client: IOHIDServiceClient) {
         self.client = client
         let device = client.device
@@ -90,6 +96,55 @@ public class PointerDevice {
         maxOutputReportSizeValue = Self.getStaticProperty("MaxOutputReportSize", client: client, device: device)
         maxFeatureReportSizeValue = Self.getStaticProperty("MaxFeatureReportSize", client: client, device: device)
         transportValue = Self.getStaticProperty("Transport", client: client, device: device)
+
+        if let device {
+            let resolutionMultipliers = IOHIDDeviceCopyMatchingElements(device, [kIOHIDElementUsagePageKey: kHIDPage_GenericDesktop, kIOHIDElementUsageKey: kHIDUsage_GD_ResolutionMultiplier] as CFDictionary, IOOptionBits(kIOHIDOptionsTypeNone))
+            var verticalElement: IOHIDElement? = nil
+            var horizontalElement: IOHIDElement? = nil
+            if let resolutionMultipliers {
+                for resolutionElement in resolutionMultipliers as! [IOHIDElement] {
+                    guard IOHIDElementGetUsagePage(resolutionElement) == kHIDPage_GenericDesktop, IOHIDElementGetUsage(resolutionElement) == kHIDUsage_GD_ResolutionMultiplier, IOHIDElementGetType(resolutionElement) == kIOHIDElementTypeFeature else {
+                        continue
+                    }
+
+                    let parentElement = IOHIDElementGetParent(resolutionElement)
+                    guard parentElement != nil, IOHIDElementGetType(parentElement!) == kIOHIDElementTypeCollection, IOHIDElementGetCollectionType(parentElement!) == kIOHIDElementCollectionTypeLogical else {
+                        continue
+                    }
+
+                    let potentialAssociatedElements = IOHIDElementGetChildren(parentElement!)
+                    for associatedElement in potentialAssociatedElements as! [IOHIDElement] {
+                        let usagePage = IOHIDElementGetUsagePage(associatedElement)
+                        let usage = IOHIDElementGetUsage(associatedElement)
+                        if usagePage == kHIDPage_GenericDesktop, usage == kHIDUsage_GD_Wheel, verticalElement == nil {
+                            verticalElement = resolutionElement
+                            break
+                        }
+                        if usagePage == kHIDPage_Consumer, usage == kHIDUsage_Csmr_ACPan, horizontalElement == nil {
+                            horizontalElement = resolutionElement
+                            break
+                        }
+                    }
+                }
+            }
+            wheelVerticalResolutionElement = verticalElement
+            wheelHorizontalResolutionElement = horizontalElement
+            if let wheelVerticalResolutionElement {
+                verticalMaximumResolution = IOHIDElementGetPhysicalMax(wheelVerticalResolutionElement)
+            } else {
+                verticalMaximumResolution = 1
+            }
+            if let wheelHorizontalResolutionElement {
+                horizontalMaximumResolution = IOHIDElementGetPhysicalMax(wheelHorizontalResolutionElement)
+            } else {
+                horizontalMaximumResolution = 1
+            }
+        } else {
+            wheelVerticalResolutionElement = nil
+            wheelHorizontalResolutionElement = nil
+            verticalMaximumResolution = 1
+            horizontalMaximumResolution = 1
+        }
 
         if let device {
             IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -590,5 +645,24 @@ public extension PointerDevice {
         }
 
         return IOHIDServiceClientConformsTo(client, UInt32(usagePage), UInt32(usage)) != 0
+    }
+}
+
+public extension PointerDevice {
+    func enableEnhancedWheelSupport() {
+        guard !enhancedWheelEnabled, wheelVerticalResolutionElement != nil || wheelHorizontalResolutionElement != nil, device != nil else {
+            return
+        }
+
+        var multiple: [IOHIDElement: IOHIDValue] = [:]
+        if let wheelVerticalResolutionElement {
+            multiple[wheelVerticalResolutionElement] = IOHIDValueCreateWithIntegerValue(kCFAllocatorDefault, wheelVerticalResolutionElement, 0, CFIndex(IOHIDElementGetLogicalMax(wheelVerticalResolutionElement)))
+        }
+        if let wheelHorizontalResolutionElement {
+            multiple[wheelHorizontalResolutionElement] = IOHIDValueCreateWithIntegerValue(kCFAllocatorDefault, wheelHorizontalResolutionElement, 0, CFIndex(IOHIDElementGetLogicalMax(wheelHorizontalResolutionElement)))
+        }
+        IOHIDDeviceSetValueMultiple(device!, multiple as CFDictionary)
+
+        enhancedWheelEnabled = true
     }
 }
