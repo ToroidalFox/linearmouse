@@ -10,6 +10,8 @@ struct ScrollingSettings: View {
                 Header()
 
                 Form {
+                    EnhancedWheelSupportSection()
+
                     ReverseScrollingSection()
 
                     ScrollingModeSection()

@@ -218,6 +218,8 @@ class EventTransformerManager {
 
         var eventTransformer: [EventTransformer] = []
 
+        eventTransformer.append(EnhancedScrollNormalizerTransformer())
+
         if let reverse = scheme.scrolling.$reverse {
             let vertical = reverse.vertical ?? false
             let horizontal = reverse.horizontal ?? false

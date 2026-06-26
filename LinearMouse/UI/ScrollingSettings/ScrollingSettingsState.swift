@@ -2,6 +2,7 @@
 // Copyright (c) 2021-2026 LinearMouse
 
 import Combine
+import Defaults
 import Foundation
 import PublishedObject
 import SwiftUI
@@ -11,6 +12,13 @@ class ScrollingSettingsState: ObservableObject {
 
     @PublishedObject private var schemeState = SchemeState.shared
     private var smoothedCache = Scheme.Scrolling.Bidirectional<Scheme.Scrolling.Smoothed>()
+
+    private init() {
+        Defaults.observe(.enhancedWheelSupport) { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+        .tieToLifetime(of: self)
+    }
 
     var scheme: Scheme {
         get { schemeState.scheme }
@@ -22,6 +30,28 @@ class ScrollingSettingsState: ObservableObject {
     }
 
     @Published var direction: Scheme.Scrolling.BidirectionalDirection = .vertical
+
+    var enhancedWheelSupportGloballyEnabled: Bool {
+        Defaults[.enhancedWheelSupport]
+    }
+
+    var enhancedWheelSupportCapable: Bool {
+        DeviceState.shared.currentDeviceRef?.value?.pointerDevice.supportsEnhancedWheel ?? false
+    }
+
+    var enhancedWheelSupportEnabled: Bool {
+        DeviceState.shared.currentDeviceRef?.value?.pointerDevice.supportsEnhancedWheel ?? false
+    }
+
+    var verticalResolutionMultiplier: String {
+        guard let device = DeviceState.shared.currentDeviceRef?.value else { return "-" }
+        return "\(device.pointerDevice.verticalMaximumResolution)"
+    }
+
+    var horizontalResolutionMultiplier: String {
+        guard let device = DeviceState.shared.currentDeviceRef?.value else { return "-" }
+        return "\(device.pointerDevice.horizontalMaximumResolution)"
+    }
 }
 
 extension ScrollingSettingsState {

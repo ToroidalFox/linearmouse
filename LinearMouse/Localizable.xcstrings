@@ -22949,6 +22949,9 @@
         }
       }
     },
+    "Enabled" : {
+
+    },
     "Enabling this option will log all input events, which may increase CPU usage while using %@, but can be useful for troubleshooting." : {
       "localizations" : {
         "af" : {
@@ -23156,6 +23159,9 @@
           }
         }
       }
+    },
+    "Enhanced wheel support" : {
+
     },
     "Enhanced wheel support (Beta)" : {
 
@@ -28368,6 +28374,9 @@
           }
         }
       }
+    },
+    "Horizontal multiplier" : {
+
     },
     "If enabled, %@ will not modify events sent by other applications, such as Logi Options+." : {
       "localizations" : {
@@ -37740,6 +37749,9 @@
           }
         }
       }
+    },
+    "Not supported" : {
+
     },
     "Off" : {
       "localizations" : {
@@ -60251,6 +60263,9 @@
           }
         }
       }
+    },
+    "Vertical multiplier" : {
+
     },
     "Very fast quartic pickup with a crisp release." : {
       "localizations" : {
