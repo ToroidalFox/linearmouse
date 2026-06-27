@@ -670,5 +670,19 @@ public extension PointerDevice {
     }
 
     func disableEnhancedWheelSupport() {
+        guard supportsEnhancedWheel && device != nil else {
+            return
+        }
+
+        var multiple: [IOHIDElement: IOHIDValue] = [:]
+        if let wheelVerticalResolutionElement {
+            multiple[wheelVerticalResolutionElement] = IOHIDValueCreateWithIntegerValue(kCFAllocatorDefault, wheelVerticalResolutionElement, 0, CFIndex(0))
+        }
+        if let wheelHorizontalResolutionElement {
+            multiple[wheelHorizontalResolutionElement] = IOHIDValueCreateWithIntegerValue(kCFAllocatorDefault, wheelHorizontalResolutionElement, 0, CFIndex(0))
+        }
+        IOHIDDeviceSetValueMultiple(device!, multiple as CFDictionary)
+
+        enhancedWheelSupportEnabled = false
     }
 }

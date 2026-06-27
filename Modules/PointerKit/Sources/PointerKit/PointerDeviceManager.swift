@@ -29,6 +29,9 @@ public final class PointerDeviceManager {
                     device.enableEnhancedWheelSupport()
                 }
             } else {
+                for device in devices {
+                    device.disableEnhancedWheelSupport()
+                }
             }
         }
     }
