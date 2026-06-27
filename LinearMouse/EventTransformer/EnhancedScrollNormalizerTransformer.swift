@@ -2,8 +2,11 @@
 // Copyright (c) 2021-2026 LinearMouse
 
 import Foundation
+import os.log
 
 class EnhancedScrollNormalizerTransformer: EventTransformer {
+    private static let log = OSLog(subsystem: Bundle.main.bundleIdentifier!, category: "EnhancedWheel")
+
     func transform(_ event: CGEvent) -> CGEvent? {
         guard event.type == .scrollWheel else {
             return event
@@ -20,6 +23,12 @@ class EnhancedScrollNormalizerTransformer: EventTransformer {
         }
 
         let view = ScrollWheelEventView(event)
+        os_log(
+            "before: %{public}@",
+            log: Self.log,
+            type: .info,
+            String(describing: view.matrixValue),
+        )
         let eventSource = CGEventSource(event: event)
         let verticalResolution = Double(device.pointerDevice.verticalMaximumResolution)
         let horizontalResolution = Double(device.pointerDevice.horizontalMaximumResolution)
@@ -41,6 +50,12 @@ class EnhancedScrollNormalizerTransformer: EventTransformer {
             view.deltaXFixedPt = view.deltaXFixedPt * (wasContinuous ? 1 : pixelsPerLine) / horizontalResolution
         }
 
+        os_log(
+            "after: %{public}@",
+            log: Self.log,
+            type: .info,
+            String(describing: view.matrixValue),
+        )
         return event
     }
 }
